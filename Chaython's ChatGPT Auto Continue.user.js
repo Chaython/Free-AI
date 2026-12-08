@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chaython's ChatGPT Auto Continue
 // @namespace    https://chatgpt.com/
-// @version      1.3.0
+// @version      1.3.1
 // @author       Chaython
 // @description  Adds manual Continue Now control and shortcut, plus automatic continuation for clear response cut-offs.
 // @homepageURL  https://github.com/Chaython/Free-AI
@@ -102,6 +102,8 @@
 
   function findComposer() {
     const selectors = [
+      'form[data-chatgpt-composer] [contenteditable="true"][data-composer-markdown][role="textbox"]',
+      'form[data-chatgpt-composer] [contenteditable="true"][role="textbox"]',
       '#prompt-textarea[contenteditable="true"]',
       'textarea[name="prompt-textarea"]',
       'textarea#mobile-composer-prompt',
@@ -148,12 +150,14 @@
 
   function sendComposer(composer) {
     const selectors = [
+      'button[type="submit"][aria-label="Send"]',
       'button#composer-submit-button',
       'button[aria-label="Send message"]',
       'button[aria-label="Send prompt"]',
       '[data-testid="send-button"]'
     ];
-    const root = composer.closest('form') || document.querySelector('main') || document;
+    const root = composer.closest('form[data-chatgpt-composer]') ||
+      composer.closest('form') || document.querySelector('main') || document;
     for (const selector of selectors) {
       const button = [...root.querySelectorAll(selector)].find(isVisible);
       if (button && !button.disabled && button.getAttribute('aria-disabled') !== 'true') {
