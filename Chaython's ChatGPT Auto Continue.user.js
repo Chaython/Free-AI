@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         Chaython's ChatGPT Auto Continue
 // @namespace    https://chatgpt.com/
-// @version      1.2.0
+// @version      1.3.0
 // @author       Chaython
-// @description  Automatically clicks ChatGPT's visible Continue control and safely handles clear response cut-offs.
+// @description  Adds manual Continue Now control and shortcut, plus automatic continuation for clear response cut-offs.
 // @homepageURL  https://github.com/Chaython/Free-AI
 // @updateURL    https://raw.githubusercontent.com/Chaython/Free-AI/main/Chaython%27s%20ChatGPT%20Auto%20Continue.user.js
 // @downloadURL  https://raw.githubusercontent.com/Chaython/Free-AI/main/Chaython%27s%20ChatGPT%20Auto%20Continue.user.js
@@ -212,6 +212,94 @@
     handledText = text;
     log('Submitted fallback continuation (' + continueCount + '/' + MAX_CONTINUES_PER_TURN + ').');
   }
+
+  function manualContinue() {
+    const turn = getLatestAssistantTurn();
+    if (!turn) {
+      log('No assistant response was found to continue.');
+      return;
+    }
+    if (isGenerating()) {
+      log('ChatGPT is still generating; manual continuation was not triggered.');
+      return;
+    }
+
+    const visibleButton = findContinueButton(turn);
+    if (visibleButton && !visibleButton.disabled &&
+        visibleButton.getAttribute('aria-disabled') !== 'true') {
+      visibleButton.click();
+      log('Manual: clicked ChatGPT\'s visible Continue control.');
+      return;
+    }
+
+    const composer = findComposer();
+    if (!composer) {
+      log('Manual continuation unavailable: composer not found.');
+      return;
+    }
+    if (composerText(composer) !== '') {
+      log('Manual continuation cancelled: composer is not empty, so your draft was left untouched.');
+      return;
+    }
+
+    const inserted = setComposerText(composer, 'continue');
+    if (inserted === false || normalize(composerText(composer)) !== 'continue') {
+      log('Manual continuation text could not be verified; not submitting.');
+      return;
+    }
+    if (!sendComposer(composer)) {
+      log('Manual continuation text inserted, but no enabled Send control was found; left unsent.');
+      return;
+    }
+    log('Manual: submitted "continue".');
+  }
+
+  function addManualControls() {
+    if (document.getElementById('chaython-auto-continue-button')) return;
+
+    const button = document.createElement('button');
+    button.id = 'chaython-auto-continue-button';
+    button.type = 'button';
+    button.textContent = 'Continue Now';
+    button.title = 'Continue the latest stopped ChatGPT response (Alt+Shift+C)';
+    Object.assign(button.style, {
+      position: 'fixed',
+      right: '22px',
+      bottom: '22px',
+      zIndex: '2147483647',
+      padding: '10px 15px',
+      border: '1px solid rgba(255,255,255,.22)',
+      borderRadius: '999px',
+      background: '#2563eb',
+      color: '#fff',
+      font: '600 13px/1.2 system-ui, sans-serif',
+      boxShadow: '0 3px 14px rgba(0,0,0,.28)',
+      cursor: 'pointer'
+    });
+    button.addEventListener('mouseenter', () => { button.style.background = '#1d4ed8'; });
+    button.addEventListener('mouseleave', () => { button.style.background = '#2563eb'; });
+    button.addEventListener('click', manualContinue);
+    document.body.appendChild(button);
+  }
+
+  document.addEventListener('keydown', event => {
+    if (!(event.altKey && event.shiftKey && event.code === 'KeyC') ||
+        event.ctrlKey || event.metaKey || event.repeat) return;
+    const active = document.activeElement;
+    const typing = active && (
+      active.isContentEditable ||
+      /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) ||
+      active.getAttribute?.('role') === 'textbox'
+    );
+    if (typing) return;
+    event.preventDefault();
+    manualContinue();
+  }, true);
+
+  addManualControls();
+  new MutationObserver(addManualControls).observe(document.documentElement, {
+    childList: true, subtree: true
+  });
 
   function checkAndContinue() {
     scheduledCheck = null;
