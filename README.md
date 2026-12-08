@@ -24,7 +24,7 @@ Each script includes `@updateURL` and `@downloadURL` metadata pointing to its ra
 
 ## Safety and behavior
 
-- ChatGPT Auto Continue v1.3.0 adds a fixed **Continue Now** button at the bottom-right and the `Alt+Shift+C` shortcut. Manual continuation only acts after generation stops; it clicks a visible Continue control when available or submits `continue` only into an empty composer. Automatic fallback remains conservative: it waits 10 seconds, only uses an empty composer, and allows up to 8 automatic attempts per response.
+- ChatGPT Auto Continue v1.3.1 adds a fixed **Continue Now** button at the bottom-right and the `Alt+Shift+C` shortcut, with selectors updated for ChatGPT's current ProseMirror composer and `Send` submit button. Manual continuation only acts after generation stops; it clicks a visible Continue control when available or submits `continue` only into an empty composer. Automatic fallback remains conservative: it waits 10 seconds, only uses an empty composer, and allows up to 8 automatic attempts per response.
 - Claude Auto Continue only acts on Claude's usage-pause warning and its **Continue** button. It interprets the displayed reset time using the browser's local timezone; keep the Claude tab open, because browsers may throttle timers in background tabs.
 - The Kimi and Z.ai scripts cap retries and avoid replacing a different draft where supported.
 - Website interfaces can change, so selectors may need maintenance.
