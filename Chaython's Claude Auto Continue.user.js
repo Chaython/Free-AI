@@ -24,7 +24,7 @@
   let lastClickAt = 0;
 
   const log = (...args) => console.info(LOG_PREFIX, ...args);
-  const normalize = value => (value || '').replace(/\\s+/g, ' ').trim();
+  const normalize = value => (value || '').replace(/\s+/g, ' ').trim();
 
   function isVisible(element) {
     if (!element || !element.isConnected) return false;
@@ -36,12 +36,12 @@
 
   function parseResetTime(text, now = new Date()) {
     // Example: "Paused: Your free usage returns at 5:10 PM. Continue then."
-    const match = text.match(/returns? at\\s+(\\d{1,2})(?::(\\d{2}))?\\s*(a\\.?m\\.?|p\\.?m\\.?)/i);
+    const match = text.match(/(?:returns?|resets?|available again)\s+at\s+(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)/i);
     if (!match) return null;
 
     let hour = Number(match[1]);
     const minute = Number(match[2] || 0);
-    const meridiem = match[3].replace(/\\./g, '').toLowerCase();
+    const meridiem = match[3].replace(/\./g, '').toLowerCase();
     if (hour < 1 || hour > 12 || minute > 59) return null;
     if (meridiem === 'pm' && hour !== 12) hour += 12;
     if (meridiem === 'am' && hour === 12) hour = 0;
