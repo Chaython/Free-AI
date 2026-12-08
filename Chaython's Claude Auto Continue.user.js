@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chaython's Claude Auto Continue
 // @namespace    https://claude.ai/
-// @version      1.0.0
+// @version      1.0.1
 // @author       Chaython
 // @description  Reads Claude's free-usage reset time and clicks Continue when it becomes available.
 // @homepageURL  https://github.com/Chaython/Free-AI
